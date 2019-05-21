@@ -22,7 +22,7 @@ VAF (small event) = `VF` / (`VF` + `REF`)
 
 VAF is calculated per breakend. A breakpoint can be heterozygous at one breakend but homozyous at the other (e.g. a chr1-chr2 SV with a CN loss on the other chr1 chromatid).
 
-### `REF` and `REFPAIR` breakpoint homology handling
+#### `REF` and `REFPAIR` breakpoint homology handling
 
 `REF`/`REFPAIR` are defined in terms of reads/read pairs spanning the putative breakend. This definition is subtly different to read depth: read depth counts the reads mapping to a given base, by `REF`/`REFPAIR` count reads that map to both sides of the putative breakend.
 
