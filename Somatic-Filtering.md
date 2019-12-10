@@ -6,7 +6,19 @@ A description for each VCF filter can be found in the VCF header of the somatic 
 
 # Transitive call reduction
 
+In cancer genomes, SVs frequently occur in close proximity (less than 500bp). In such cases, read pairs can span across one or more short inner fragments. Transitive call reduction filters out the transitive calls, and annotates the spanned called 
+
+For example if DNA segments A - B - C - D are connected, then, with small B and C, transitive read pairs support will be present for A-C, A-D, and B-D and imprecise variant calls made for these. In this example, A-C, A-D, and B-D variants will be filtered, and A-B, B-C, and C-D with be annotated as linked by the filtered transitive calls.
+
 # Annotations
+
+## SV phasing
+
+`LOCAL_LINKED_BY`, `REMOTE_LINKED_BY` containing identifiers indicating structural variant phasing. Breakends sharing an identifier have been determined to be adjacent on the same chromatid.
+
+## Tumour Allele Fraction `TAF`
+
+A `TAF` field is added that is an estimate of the average variant allele fraction across all tumour samples. This field is not purity adjusted.
 
 # Dangling breakends
 
