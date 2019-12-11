@@ -1,15 +1,5 @@
 `gridss_somatic_filter.R` performs a number of filtering steps.
 
-# VCF Filters
-
-A description for each VCF filter can be found in the VCF header of the somatic filtering script.
-
-# Transitive call reduction
-
-In cancer genomes, SVs frequently occur in close proximity (less than 500bp). In such cases, read pairs can span across one or more short inner fragments. Transitive call reduction filters out the transitive calls, and annotates the spanned called 
-
-For example if DNA segments A - B - C - D are connected, then, with small B and C, transitive read pairs support will be present for A-C, A-D, and B-D and imprecise variant calls made for these. In this example, A-C, A-D, and B-D variants will be filtered, and A-B, B-C, and C-D with be annotated as linked by the filtered transitive calls.
-
 # Annotations
 
 ## SV phasing
@@ -19,6 +9,47 @@ For example if DNA segments A - B - C - D are connected, then, with small B and 
 ## Tumour Allele Fraction `TAF`
 
 A `TAF` field is added that is an estimate of the average variant allele fraction across all tumour samples. This field is not purity adjusted.
+
+# VCF Filters
+
+A description for each VCF filter can be found in the VCF header of the somatic filtering script.
+
+- If a reference genome is not supplied, the `small.replacement.fp` filter will not be applied as, without knowning the reference sequence, is it not possible to determine if the replacement sequence corresponds to a simple inversion.
+
+# Transitive call reduction
+
+In cancer genomes, SVs frequently occur in close proximity (less than 500bp). In such cases, read pairs can span across one or more short inner fragments. Transitive call reduction filters out the transitive calls, and annotates the spanned called 
+
+For example if DNA segments A - B - C - D are connected, then, with small B and C, transitive read pairs support will be present for A-C, A-D, and B-D and imprecise variant calls made for these. In this example, A-C, A-D, and B-D variants will be filtered, and A-B, B-C, and C-D with be annotated as linked by the filtered transitive calls.
+
+# Equivalent variant 
+
+In some circumstances, a variant may be incorrrectly reported in multiple variant.
+For example, a breakpoint in which one side occurs in low mappability sequence may have a single breakend variant call with high QUAL score, and a breakpoint call to one of candicate locations with a low mappability score (typically these are due to the aligner overestimating the mapq of some reads). To adjust for this, variants sharing a breakend (with 5bp), whose sequences have an edit distance of less than 0.1 per base will be annotated in the `LOCAL_LINKED_BY` field with a `eqv` prefix.
+
+As breakpoint sequence determination requires a reference genome, this step is not performed if a reference genome is not supplied.
+
+# Assembly-based phasing.
+
+If a GRIDSS assembly breakend spans across multiple structural variants, this variants can be phased as cis. Assembly-phased variants are be annotated with a `asm` prefix in the `LOCAL_LINKED_BY` and `REMOTE_LINKED_BY` fields.
+
+# Event-based linkage
+
+Events occurring nearby can sometimes be linked according to known variant types. The following event type linkages are annotated:
+- `bebe`: two adjacent breakend. Indicative of a simple insertion of non-reference or repetative sequence. Common for LINE insertions.
+- `bebp`: templated insertion in which only one side can be unambiguously place. Common for LINE insertions due to the poly(A) tail causing assembly truncation and a single breakend variant on one side.
+- `inv`: simple inversion
+- `dsb`: likely double-stranded break
+
+Variants in which the supporting fragment counts differ by more than `gridss.min_rescue_portion`, they will not be linked unless `AAAAAA` occurs in the inserted sequence of either variant.
+
+In some cases, a variant will be linked via multiple mechanisms or variants. In such cases, only the linkage to the highest QUAL event will be kept.
+
+Finally, event links to variants that are PON filters are removed.
+
+# Variant rescue
+
+Low quality variants are rescued and included in the high confidence somatic call set if they are linked to a variant included in the high confidence call set by a mechanism other than equivalence (`eqv`).
 
 # Dangling breakends
 
