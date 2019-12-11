@@ -127,10 +127,12 @@ Maximum size of an translocation/templated insertion to consider when performing
 ### gridss.very_hard_filters = c("normalSupport", "SRNormalSupport")
 
 Filters that will cause a variant to be excluded from both the somatic and the full somatic output files.
+Valid values are VCF filter except for `qual`.
 
 ### gridss.soft_filters = c("PON")
 
-Filters that do not exclude the variant from the somatic output file
+Filters that do not exclude the variant from the somatic output file.
+Valid values are VCF filter except for `qual`.
 
 ### gridss.min_rescue_portion = 0.25
 
