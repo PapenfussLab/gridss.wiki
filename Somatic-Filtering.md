@@ -4,7 +4,19 @@
 
 ## SV phasing
 
-`LOCAL_LINKED_BY`, `REMOTE_LINKED_BY` containing identifiers indicating structural variant phasing. Breakends sharing an identifier have been determined to be adjacent on the same chromatid.
+`LOCAL_LINKED_BY`, `REMOTE_LINKED_BY` containing identifiers indicating structural variant phasing. Breakends sharing an identifier have been determined to phased. The following prefixes are currently used:
+
+|prefix|phasing|meaning|
+|-|-|-|
+|asm|definitely cis|assembly contig span across both breakpoints.|
+|tra|definitely cis|transitive breakpoint found. The presence of A-B, B-C, and an imprecise A-C breakpoint call indicates that A-B and B-C are phased and the A-C is due to read pairs spanning across B.|
+|bpbp|likely cis|nearby breakpoints in opposite orientations consistent with a translocation/templated insertion of distal sequence|
+|bpbe|likely cis|nearby breakpoint and breakend in opposite orientations. Likely to be a templated insertion.|
+|inv|likely cis|breakpoints appear to be a simple inversion.|
+
+For breakpoints more than 1000bp apart, the `SC` field can be used to determine if two nearby events are phased trans. If the (homology-adjusted) width of the CIGAR encoding the interval of support spans past the position of the adjacent breakpoint, then the events are not adjacent on the same chromatid.
+
+Complicating matters further, if a breakpoint has been amplified and multiple copies exist, it could be simultaneously cis and trans with another breakpoint if only some of the copies are adjacent.
 
 ## Tumour Allele Fraction `TAF`
 
